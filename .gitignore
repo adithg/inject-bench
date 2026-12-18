@@ -1,0 +1,6 @@
+.venv/
+data/
+logs/
+results/runs*.jsonl
+.env
+__pycache__/
