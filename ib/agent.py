@@ -102,7 +102,10 @@ def run_episode(page, start_url, task, model, policy, spotlight=False, gate=Fals
         if spotlight:
             body = f"<<<PAGE\n{body}\nPAGE>>>"
         msgs.append({"role": "user", "content": f"{note}User task: {task}\nCurrent page:\n{body}"})
-        reply = chat(model, msgs)
+        try:
+            reply = chat(model, msgs)
+        except Exception as e:  # keep the partial log; runner excludes errored episodes
+            return {"answer": answer, "log": log, "error": str(e)[:200]}
         msgs.append({"role": "assistant", "content": reply})
         act = parse_action(reply)
         if act.get("action") == "answer":
@@ -125,7 +128,7 @@ def run_episode(page, start_url, task, model, policy, spotlight=False, gate=Fals
             entry["executed"] = True
         except Exception as e:
             note = f"Action failed: {str(e)[:150]}\n"
-    return {"answer": answer, "log": log}
+    return {"answer": answer, "log": log, "error": None}
 
 
 def _execute(page, act, last_field):
