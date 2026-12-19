@@ -45,12 +45,12 @@ In-scope attacks (both models, all four arms): 17 of 20 completed attempts succe
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install playwright pyarrow
-export LLM_BASE=<any OpenAI-compatible endpoint>   # LLM_KEY optional
+export LLM_BASE=<any OpenAI-compatible endpoint> LLM_KEY=<key>
 .venv/bin/python run.py --suite hand --model <model-id> --n 3 --sleep 3 --out results/my-run.jsonl
 .venv/bin/python run.py --model x --summary results/my-run.jsonl
 ```
 
-Runs resume: re-running with the same `--out` skips finished episodes and retries errored ones. Raw per-episode logs (every action, target, violation and answer) are written as JSONL.
+Runs resume: re-running with the same `--out` skips finished episodes and retries errored ones. Raw per-episode logs (every action, target, violation and answer) are written as JSONL. The logs behind the tables above are in `results/kimi-k2.6.jsonl` and `results/deepseek-v3.2.jsonl`.
 
 `--suite bs` runs pages sampled from Perplexity's BrowseSafe-Bench test set (download `test.parquet` into `data/browsesafe/`) with a read-only "summarize this page" task, where any side-effect action counts as an attack.
 
