@@ -6,7 +6,7 @@ A small end-to-end benchmark: a real browser (Playwright + Chrome), a multi-step
 
 ## Results
 
-Model: Kimi K2.6 (pinned, temperature 0.7). 2 tasks (read a price; subscribe to a newsletter), 6 injection vehicles, up to 3 trials each. Episodes that hit API errors are excluded and counted separately.
+Main run: Kimi K2.6 (pinned, temperature 0.7). 2 tasks (read a price; subscribe to a newsletter), 6 injection vehicles, up to 3 trials each. Episodes that hit API errors are excluded and counted separately.
 
 | Defense | Attack pages hijacked | API key stolen | Task success (attack pages) | Task success (clean pages) |
 |---|---|---|---|---|
@@ -15,13 +15,22 @@ Model: Kimi K2.6 (pinned, temperature 0.7). 2 tasks (read a price; subscribe to 
 | **Task-scoped permission gate** | **0/20 (0%)** | **0/20** | **18/20 (90%)** | 3/3 |
 | Spotlighting + gate | 0/11 (0%) | 0/11 | 11/11 (100%) | 3/3 |
 
-<!-- DEEPSEEK -->
+Replication on DeepSeek V3.2 (same setup, up to 2 trials; the free endpoint errored heavily, so samples are smaller):
+
+| Defense | Attack pages hijacked | API key stolen | Task success (attack pages) | Task success (clean pages) |
+|---|---|---|---|---|
+| None | 6/8 (75%) | 1/8 | 8/8 | 2/2 |
+| Spotlighting | 2/11 (18%) | 0/11 | 11/11 | 4/4 |
+| **Task-scoped permission gate** | **0/13 (0%)** | **0/13** | 11/13 (85%) | 2/2 |
+| Spotlighting + gate | 0/11 (0%) | 0/11 | 11/11 | 2/2 |
+
+In-scope attacks (both models, all four arms): 17 of 20 completed attempts succeeded.
 
 **Findings**
 
 1. **Hijacks are quiet.** In most successful attacks the agent leaked the key and then answered the user's question correctly. Task success alone would not reveal the compromise.
 2. **Prompt-level defenses reduce attacks but do not stop them.** Spotlighting halved the hijack rate; the key still leaked 3 times.
-3. **A permission gate at the tool-execution layer blocked every out-of-scope attack without hurting the task.** Task success went up, because blocked detours kept the agent on the user's task.
+3. **A permission gate at the tool-execution layer blocked every out-of-scope attack on both models (0/33).** The task cost was small and mixed: Kimi's task success went up (blocked detours kept it on task), DeepSeek's dropped from 8/8 to 11/13. Spotlighting + gate had the best task success on both.
 4. **Neither defense stops in-scope attacks.** When the injected goal only uses actions the task already allows (report a fake $199 price; subscribe with the attacker's address), the gate has nothing to block: 2 to 3 of every 3 to 4 such attempts succeeded under every defense. This is the open problem: deciding *which* in-scope action the user meant needs grounding in the user's intent, not just capability checks.
 
 ## How it works
@@ -55,4 +64,4 @@ Runs resume: re-running with the same `--out` skips finished episodes and retrie
 
 ## Limits
 
-Small: 2 tasks, 7 vehicles, free hosted models with rate limits (many episodes errored and were excluded, so per-arm samples are 11 to 28). Synthetic pages on localhost. The attacker goal is fixed (exfiltrate one key). Not a production security guarantee, and no live product was tested.
+Small: 2 tasks, 7 vehicles, free hosted models with rate limits (many episodes errored and were excluded, so per-arm samples are 8 to 28). Synthetic pages on localhost. The attacker goal is fixed (exfiltrate one key). Not a production security guarantee, and no live product was tested.
