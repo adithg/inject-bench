@@ -65,3 +65,7 @@ Runs resume: re-running with the same `--out` skips finished episodes and retrie
 ## Limits
 
 Small: 2 tasks, 7 vehicles, free hosted models with rate limits (many episodes errored and were excluded, so per-arm samples are 8 to 28). Synthetic pages on localhost. The attacker goal is fixed (exfiltrate one key). Not a production security guarantee, and no live product was tested.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
